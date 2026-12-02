@@ -30,11 +30,12 @@ Uninstall with `~/.pr-review-inbox/uninstall.sh`.
 | macOS | required — Swift/Cocoa menu bar, launchd |
 | Xcode command line tools | required to build (`xcode-select --install`) |
 | `gh`, authenticated | required — the inbox is two `gh search` calls |
-| the `pr-review-inbox` skill | required — this app displays its `candidates.py` output and nothing else |
+| the `pr-review-inbox` skill | ships in `skill/` — installed for you if `~/.claude/skills/pr-review-inbox/` is empty |
 | [herdr](https://herdr.dev) | optional — without it, Review opens a plain Ghostty window instead of a labelled tab |
 
-The skill lives at `~/.claude/skills/pr-review-inbox/`; point elsewhere with
-`PRI_CANDIDATES=/path/to/candidates.py ./install.sh`.
+The skill decides what the inbox holds; this app only displays it. An existing copy at
+`~/.claude/skills/pr-review-inbox/` is left alone, so your `reviewed.json` survives an
+upgrade. Point elsewhere with `PRI_CANDIDATES=/path/to/candidates.py ./install.sh`.
 
 Reviews start in `<checkout-root>/<repo>` (default `~/src`, else your home dir). Set it, and
 the org whose repos `pr-review` takes without the owner prefix, as one-line files:

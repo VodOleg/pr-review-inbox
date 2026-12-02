@@ -22,9 +22,16 @@ chmod +x "$DIR/uninstall.sh"
 
 # The inbox itself comes from the pr-review-inbox skill; this app only displays it.
 CAND="${PRI_CANDIDATES:-$HOME/.claude/skills/pr-review-inbox/candidates.py}"
+# The skill ships here so a fresh machine needs nothing else; an existing copy wins,
+# and reviewed.json is yours and never shipped.
+if [ ! -f "$CAND" ] && [ -z "${PRI_CANDIDATES:-}" ]; then
+  echo "==> installing the pr-review-inbox skill"
+  mkdir -p "$(dirname "$CAND")"
+  cp "$SRC/skill/candidates.py" "$SRC/skill/SKILL.md" "$(dirname "$CAND")/"
+fi
 if [ ! -f "$CAND" ]; then
   echo "!! candidates.py not found at $CAND"
-  echo "   install the pr-review-inbox skill, or set PRI_CANDIDATES and re-run"
+  echo "   point PRI_CANDIDATES at it and re-run"
   exit 1
 fi
 echo "$CAND" > "$DIR/candidates-path"
