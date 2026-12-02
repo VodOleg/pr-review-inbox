@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open gtforge PRs worth my attention, by exactly three criteria:
+"""Open PRs worth my attention, by exactly three criteria:
 
   unreviewed  nobody has reviewed it yet - it is blocked on a first look
   tagged      I was specifically @-mentioned
@@ -21,11 +21,19 @@ good. Prints a JSON list, longest-waiting first.
 """
 import datetime, json, os, subprocess, sys
 
-ME = "inna-gelfer"
 # Reviewing puts a PR in the pool for good, so without a window the inbox fills with
 # year-old branches nobody is waiting on.
 WINDOW_DAYS = int(os.environ.get("PR_INBOX_WINDOW_DAYS", "30"))
 SEEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reviewed.json")
+
+
+def setting(name, fallback=""):
+    """One-line files in the badge's app dir, so both halves read one setting."""
+    try:
+        with open(os.path.expanduser("~/.pr-review-inbox/" + name)) as f:
+            return f.read().strip() or fallback
+    except Exception:
+        return fallback
 
 
 def gh(args, default=None):
@@ -34,6 +42,12 @@ def gh(args, default=None):
         return json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else default
     except Exception:
         return default
+
+
+# Whoever gh is logged in as; an org narrows the search, and no org searches everywhere.
+ME = os.environ.get("PR_INBOX_USER") or setting("user") or \
+    (gh(["api", "user"], default={}) or {}).get("login", "")
+ORG = os.environ.get("PR_INBOX_ORG") or setting("org")
 
 
 def load_seen():
@@ -46,7 +60,7 @@ def load_seen():
 
 def qualify(spec):
     repo, _, num = spec.rpartition("#")
-    return (repo if "/" in repo else f"gtforge/{repo}"), num
+    return (repo if "/" in repo or not ORG else f"{ORG}/{repo}"), num
 
 
 if len(sys.argv) > 1 and sys.argv[1] == "--ignore":
@@ -99,7 +113,8 @@ def answered_since(repo, num, when, issue_comments):
 
 def search(flag):
     since = (datetime.date.today() - datetime.timedelta(days=WINDOW_DAYS)).isoformat()
-    rows = gh(["search", "prs", "--state=open", f"--{flag}=@{ME}", "--owner=gtforge",
+    owner = ["--owner=" + ORG] if ORG else []
+    rows = gh(["search", "prs", "--state=open", f"--{flag}=@{ME}", *owner,
                f"--updated=>={since}", "--limit", "40",
                "--json", "repository,number,title"], default=[]) or []
     return {(r["repository"]["nameWithOwner"], r["number"]): r["title"] for r in rows}

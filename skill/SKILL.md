@@ -1,6 +1,6 @@
 ---
 name: pr-review-inbox
-description: List the open gtforge PRs waiting on my review - nobody has reviewed yet, I was @-mentioned, or I reviewed and it changed since - then review the ones I pick. Use on "what needs my review", "review inbox", "any PRs waiting on me", "/pr-review-inbox". Posts nothing.
+description: List the open PRs waiting on my review - nobody has reviewed yet, I was @-mentioned, or I reviewed and it changed since - then review the ones I pick. Use on "what needs my review", "review inbox", "any PRs waiting on me", "/pr-review-inbox". Posts nothing.
 ---
 
 # PR review inbox
@@ -17,7 +17,8 @@ with a `reason`:
 | `unreviewed` | nobody has reviewed it yet |
 | `tagged` | I was @-mentioned |
 
-It searches "review requested from me" and "mentions me" across `gtforge`. A standing
+It searches "review requested from me" and "mentions me", across one org when
+`~/.pr-review-inbox/org` names one. A standing
 review request is the search pool, not a reason - on its own it admits everything.
 
 A PR I read and chose not to comment on looks identical to one I never opened, so it
@@ -36,9 +37,9 @@ One line per PR, longest-waiting first (`waiting_since`), `slack` rows last:
 ```
 3 waiting on you
 
-1. [unreviewed] global_ride_request_service#197 - GETT-166319 Migrate on new GPV contract (5 days)
-2. [amended]    rider_service#189 - GETT-171166 store recent locale (2 commits since your review, 1 day)
-3. [slack]      service_bar_app#49 - posted by @mkuziemko 2 days ago
+1. [unreviewed] billing-api#197 - Migrate to the new pricing contract (5 days)
+2. [amended]    web-client#189 - Store the most recent locale (2 commits since your review, 1 day)
+3. [slack]      admin-console#49 - posted by @teammate 2 days ago
 ```
 
 For `amended`, say how many commits landed since my review - that is the whole signal.
